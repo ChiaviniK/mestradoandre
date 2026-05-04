@@ -1,98 +1,145 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { Colors, Typography } from '../../constants/Colors';
+import { useGame } from '../../context/GameContext';
+import { ProgressBar } from '../../components/ProgressBar';
+import { Card } from '../../components/Card';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function DashboardScreen() {
+  const { xp, level, resetProgress } = useGame();
+  
+  const xpNeeded = level * 500;
+  const progress = xp / xpNeeded;
 
-export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Text style={styles.greeting}>Olá, Plantonista!</Text>
+      <Text style={styles.subtitle}>Pronto para salvar vidas hoje?</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <Card variant="highlight" style={styles.levelCard}>
+        <View style={styles.levelHeader}>
+          <Text style={styles.levelText}>Nível {level}</Text>
+          <MaterialCommunityIcons name="star-circle" size={32} color={Colors.textPrimary} />
+        </View>
+        <Text style={styles.xpText}>{xp} / {xpNeeded} XP</Text>
+        <ProgressBar progress={progress} height={12} />
+      </Card>
+
+      <Text style={styles.sectionTitle}>Acesso Rápido</Text>
+      <View style={styles.grid}>
+        <TouchableOpacity style={styles.gridItem} onPress={() => router.push('/(tabs)/learn')}>
+          <Card>
+            <MaterialCommunityIcons name="book-open-variant" size={40} color={Colors.primary} />
+            <Text style={styles.gridItemText}>Módulos</Text>
+          </Card>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.gridItem} onPress={() => router.push('/(tabs)/ranking')}>
+          <Card>
+            <MaterialCommunityIcons name="trophy" size={40} color={Colors.accent} />
+            <Text style={styles.gridItemText}>Ranking</Text>
+          </Card>
+        </TouchableOpacity>
+      </View>
+
+      <Card variant="danger" style={styles.alertCard}>
+        <View style={styles.alertHeader}>
+          <MaterialCommunityIcons name="alert-decagram" size={24} color={Colors.textPrimary} />
+          <Text style={styles.alertTitle}>Missão Diária</Text>
+        </View>
+        <Text style={styles.alertText}>Revisar o protocolo MONA para ganhar +150 XP extra!</Text>
+        <TouchableOpacity style={styles.alertButton} onPress={() => router.push('/(tabs)/learn')}>
+          <Text style={styles.alertButtonText}>Começar Missão</Text>
+        </TouchableOpacity>
+      </Card>
+
+      {/* Temporary Reset Button for testing */}
+      <TouchableOpacity onPress={resetProgress} style={{marginTop: 40, alignItems: 'center'}}>
+        <Text style={{color: Colors.textMuted}}>Resetar Progresso</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
   },
-  stepContainer: {
-    gap: 8,
+  content: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  greeting: {
+    ...Typography.h1,
+    marginTop: 20,
+  },
+  subtitle: {
+    ...Typography.body,
+    marginBottom: 20,
+  },
+  levelCard: {
+    marginBottom: 30,
+  },
+  levelHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  levelText: {
+    ...Typography.h2,
+  },
+  xpText: {
+    ...Typography.bodySmall,
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  sectionTitle: {
+    ...Typography.h3,
+    marginBottom: 15,
+  },
+  grid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 30,
+  },
+  gridItem: {
+    flex: 1,
+    marginHorizontal: 5,
+  },
+  gridItemText: {
+    ...Typography.body,
+    marginTop: 10,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  alertCard: {
+    padding: 20,
+  },
+  alertHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  alertTitle: {
+    ...Typography.h3,
+    marginLeft: 10,
+  },
+  alertText: {
+    ...Typography.body,
+    color: Colors.textPrimary,
+    marginBottom: 15,
+  },
+  alertButton: {
+    backgroundColor: Colors.background,
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  alertButtonText: {
+    color: Colors.textPrimary,
+    fontWeight: 'bold',
   },
 });
