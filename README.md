@@ -28,8 +28,8 @@ Este é um aplicativo gamificado construído com **React Native (Expo)**, focado
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/ChiaviniK/tccandre.git
-   cd tccandre
+   git clone https://github.com/ChiaviniK/mestradoandre.git
+   cd mestradoandre
    ```
 
 2. **Instale as dependências:**
